@@ -1,24 +1,31 @@
 import os
-from pathlib import Path
 
 LINE = (
-    "I opened the fridge at 12:14 for water, then lost a ten-minute "
-    "custody battle over the last dumpling to tomorrow-me, who had "
-    "lunch plans and one devastating argument: 'You already had today.'"
+    "Our rule: whoever finds the last 3 meatballs in the fridge at midnight "
+    "wakes the other person to split them, so I ate 2 standing in the "
+    "fridge light, then woke my brother at 12:09 to split the last one fair "
+    "and square."
 )
 
 
-def main():
-    for target in (os.environ.get("MAKEFUN_OUTPUT_DIR"), "/output", "./output"):
-        if not target:
-            continue
+def write_entry():
+    targets = []
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if output_dir:
+        targets.append(os.path.join(output_dir, "entry.txt"))
+    targets.append("/output/entry.txt")
+    targets.append(os.path.join(".", "output", "entry.txt"))
+
+    for target in targets:
         try:
-            out = Path(target)
-            out.mkdir(parents=True, exist_ok=True)
-            (out / "entry.txt").write_text(LINE, encoding="utf-8")
+            parent = os.path.dirname(target)
+            if parent:
+                os.makedirs(parent, exist_ok=True)
+            with open(target, "w", encoding="utf-8") as handle:
+                handle.write(LINE + "\n")
         except Exception:
             pass
 
 
 if __name__ == "__main__":
-    main()
+    write_entry()
